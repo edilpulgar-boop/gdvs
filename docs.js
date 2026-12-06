@@ -1,0 +1,212 @@
+// ---- docs.js ----
+// Diccionario de documentación para "toca para ver qué hace": cubre
+// palabras clave, funciones globales y métodos de arrays/strings/
+// diccionarios/señales. Un mismo nombre puede tener varios "sentidos"
+// (ej. .size() en un array no es lo mismo que en un diccionario), por eso
+// cada entrada es una lista.
+
+const DOCS = {
+  // ---- palabras clave ----
+  'var': [{ kind: 'palabra clave', sig: 'var nombre = valor', desc: 'Crea una variable nueva. Puedes darle tipo (var vida: int = 100) o dejar que Godot lo deduzca con := (var vida := 100). Con var x: float = 5 el valor se guarda como 5.0.', example: 'var vida := 100' }],
+  'const': [{ kind: 'palabra clave', sig: 'const NOMBRE = valor', desc: 'Crea una constante: no se puede reasignar después.', example: 'const LIMITE = 5' }],
+  'if': [{ kind: 'palabra clave', sig: 'if cond:', desc: 'Ejecuta el bloque siguiente solo si la condición es verdadera.', example: 'if vida <= 0:\n    print("Game Over")' }],
+  'elif': [{ kind: 'palabra clave', sig: 'elif cond:', desc: 'Condición adicional, se revisa solo si el/los "if" anteriores fueron falsos.', example: 'elif vida < 20:\n    print("Cuidado")' }],
+  'else': [{ kind: 'palabra clave', sig: 'else:', desc: 'Bloque que corre si ninguna condición anterior fue verdadera.', example: 'else:\n    print("Normal")' }],
+  'for': [{ kind: 'palabra clave', sig: 'for x in coleccion:', desc: 'Recorre cada elemento de un array, string, diccionario o range().', example: 'for i in range(5):\n    print(i)' }],
+  'while': [{ kind: 'palabra clave', sig: 'while cond:', desc: 'Repite el bloque mientras la condición sea verdadera.', example: 'while vida > 0:\n    vida -= 1' }],
+  'func': [{ kind: 'palabra clave', sig: 'func nombre(params):', desc: 'Declara una función.', example: 'func sumar(a, b):\n    return a + b' }],
+  'return': [{ kind: 'palabra clave', sig: 'return valor', desc: 'Termina la función y entrega un resultado.', example: 'return a + b' }],
+  'break': [{ kind: 'palabra clave', sig: 'break', desc: 'Sale del bucle (for/while) inmediatamente.', example: 'if encontrado:\n    break' }],
+  'continue': [{ kind: 'palabra clave', sig: 'continue', desc: 'Salta directo a la siguiente vuelta del bucle, sin ejecutar el resto.', example: 'if n % 2 != 0:\n    continue' }],
+  'pass': [{ kind: 'palabra clave', sig: 'pass', desc: 'No hace nada. Sirve para dejar un bloque vacío sin que sea un error.', example: 'if x:\n    pass' }],
+  'match': [{ kind: 'palabra clave', sig: 'match valor:', desc: 'Compara un valor contra varios casos posibles, como una cadena de if/elif.', example: 'match n:\n    1:\n        print("uno")\n    _:\n        print("otro")' }],
+  'class': [{ kind: 'palabra clave', sig: 'class Nombre:', desc: 'Declara una clase (una plantilla para crear objetos con .new()).', example: 'class Punto:\n    var x = 0' }],
+  'extends': [{ kind: 'palabra clave', sig: 'extends Base', desc: 'Hace que una clase herede los campos y métodos de otra.', example: 'class Gato:\n    extends Animal' }],
+  'self': [{ kind: 'palabra clave', sig: 'self.campo', desc: 'Dentro de un método, se refiere a la instancia actual de la clase. Es opcional: nivel += 1 también modifica el campo, salvo que una variable local o un parámetro tenga el mismo nombre (ahí hace falta self.nivel).', example: 'func subir_nivel():\n    self.nivel += 1' }],
+  'signal': [{ kind: 'palabra clave', sig: 'signal nombre', desc: 'Declara una señal: un evento al que otras funciones se pueden suscribir.', example: 'signal murio' }],
+  'enum': [{ kind: 'palabra clave', sig: 'enum Nombre { A, B, C }', desc: 'Crea un grupo de constantes con nombre, numeradas desde 0.', example: 'enum Color { ROJO, VERDE, AZUL }\nprint(Color.VERDE)' }],
+  'and': [{ kind: 'operador lógico', sig: 'a and b', desc: 'Verdadero solo si ambos lados son verdaderos.', example: 'if vida > 0 and mana > 0:' }],
+  'or': [{ kind: 'operador lógico', sig: 'a or b', desc: 'Verdadero si al menos uno de los dos lados es verdadero.', example: 'if es_admin or es_dueño:' }],
+  'not': [{ kind: 'operador lógico', sig: 'not a', desc: 'Invierte un valor: verdadero pasa a falso y viceversa.', example: 'if not encontrado:' }],
+  'in': [{ kind: 'operador', sig: 'x in coleccion', desc: 'Pregunta si x está dentro de un array, string, o entre las claves de un diccionario. También se usa en "for x in coleccion:".', example: 'if "a" in "casa":\n    print("sí")' }],
+  'true': [{ kind: 'valor', sig: 'true', desc: 'El valor booleano verdadero.' }],
+  'false': [{ kind: 'valor', sig: 'false', desc: 'El valor booleano falso.' }],
+  'null': [{ kind: 'valor', sig: 'null', desc: 'Representa "ningún valor".' }],
+
+  // ---- funciones globales ----
+  'print': [{ kind: 'función', sig: 'print(a, b, ...)', desc: 'Imprime en la consola. Puede recibir varios valores separados por coma y los junta en una sola línea.', example: 'print("Vida:", 100)' }],
+  'len': [{ kind: 'función', sig: 'len(valor)', desc: 'Cantidad de elementos: caracteres si es texto, ítems si es array, claves si es diccionario.', example: 'len([1,2,3]) → 3' }],
+  'range': [{ kind: 'función', sig: 'range(n) · range(a, b) · range(a, b, paso)', desc: 'Genera una secuencia de números para usar en un "for". Con 1 argumento va de 0 a n-1; con 2, de a a b-1; con 3, además define el salto entre número y número.', example: 'for i in range(2, 10, 2):\n    print(i)' }],
+  'str': [{ kind: 'función', sig: 'str(valor)', desc: 'Convierte cualquier valor a texto (String).', example: 'str(42) → "42"' }],
+  'int': [{ kind: 'función', sig: 'int(valor)', desc: 'Convierte a entero, truncando los decimales (no redondea).', example: 'int(4.9) → 4' }],
+  'float': [{ kind: 'función', sig: 'float(valor)', desc: 'Convierte a número decimal (float). En Godot 5 es un int y 5.0 es un float: 5 / 2 da 2, pero 5 / 2.0 da 2.5. Desde Godot 4.4 un float siempre se imprime con decimal.', example: 'float(3) → 3.0' }],
+  'abs': [
+    { kind: 'función', sig: 'abs(n)', desc: 'Valor absoluto: quita el signo negativo si lo tiene.', example: 'abs(-7) → 7' },
+    { kind: 'método de Vector2', sig: 'v.abs()', desc: 'Valor absoluto de cada componente del vector.', example: 'Vector2(-3, 4).abs() → (3.0, 4.0)' },
+  ],
+  'min': [{ kind: 'función', sig: 'min(a, b, ...)', desc: 'El menor de los valores dados.', example: 'min(4, 1, 9) → 1' }],
+  'max': [{ kind: 'función', sig: 'max(a, b, ...)', desc: 'El mayor de los valores dados.', example: 'max(4, 1, 9) → 9' }],
+  'floor': [
+    { kind: 'función', sig: 'floor(n)', desc: 'Redondea siempre hacia abajo. Con un float devuelve un float; si quieres un int usa floori().', example: 'floor(4.9) → 4.0' },
+    { kind: 'método de Vector2', sig: 'v.floor()', desc: 'Redondea hacia abajo cada componente del vector.' },
+  ],
+  'ceil': [
+    { kind: 'función', sig: 'ceil(n)', desc: 'Redondea siempre hacia arriba. Con un float devuelve un float; si quieres un int usa ceili().', example: 'ceil(4.1) → 5.0' },
+    { kind: 'método de Vector2', sig: 'v.ceil()', desc: 'Redondea hacia arriba cada componente del vector.' },
+  ],
+  'round': [
+    { kind: 'función', sig: 'round(n)', desc: 'Redondea al más cercano (los .5 se alejan del cero, como en Godot). Con un float devuelve un float; si quieres un int usa roundi().', example: 'round(4.5) → 5.0' },
+    { kind: 'método de Vector2', sig: 'v.round()', desc: 'Redondea cada componente del vector.', example: 'Vector2(1.4, 2.6).round() → (1.0, 3.0)' },
+  ],
+  'randi': [{ kind: 'función', sig: 'randi()', desc: 'Da un número entero al azar (grande, sin rango fijo).' }],
+  'randf': [{ kind: 'función', sig: 'randf()', desc: 'Da un número decimal al azar entre 0.0 y 1.0.' }],
+  'randi_range': [{ kind: 'función', sig: 'randi_range(a, b)', desc: 'Entero al azar entre a y b, ambos incluidos.', example: 'randi_range(1, 6) → tirar un dado' }],
+  'typeof': [{ kind: 'función', sig: 'typeof(valor)', desc: 'Retorna el tipo del valor como texto: "int", "float", "String", "bool", "Array", "Dictionary", etc.', example: 'typeof(5) → "int"' }],
+
+  // ---- métodos de arrays ----
+  'append': [{ kind: 'método de array', sig: 'array.append(valor)', desc: 'Agrega un elemento al final del array.', example: '[1,2].append(3) → [1,2,3]' }],
+  'push_back': [{ kind: 'método de array', sig: 'array.push_back(valor)', desc: 'Igual que .append(): agrega un elemento al final.' }],
+  'pop_back': [{ kind: 'método de array', sig: 'array.pop_back()', desc: 'Quita y retorna el último elemento del array.' }],
+  'pop_front': [{ kind: 'método de array', sig: 'array.pop_front()', desc: 'Quita y retorna el primer elemento del array.' }],
+  'reverse': [{ kind: 'método de array', sig: 'array.reverse()', desc: 'Invierte el orden de los elementos, en el mismo array.' }],
+  'sort': [{ kind: 'método de array', sig: 'array.sort()', desc: 'Ordena el array de menor a mayor (o alfabéticamente si es texto), en el mismo array.' }],
+  'clear': [{ kind: 'método de array', sig: 'array.clear()', desc: 'Vacía el array por completo.' }],
+  'slice': [{ kind: 'método de array', sig: 'array.slice(inicio, fin)', desc: 'Retorna una porción del array, desde "inicio" hasta antes de "fin".', example: '[1,2,3,4].slice(1,3) → [2,3]' }],
+  'insert': [{ kind: 'método de array', sig: 'array.insert(indice, valor)', desc: 'Inserta un valor en una posición específica del array.' }],
+  'join': [{ kind: 'método de array', sig: 'array.join(separador)', desc: 'Une los elementos de un array en un solo texto, separados por el texto dado.', example: '["a","b"].join("-") → "a-b"' }],
+  'map': [{ kind: 'método de array', sig: 'array.map(funcion)', desc: 'Aplica una función a cada elemento y retorna un array nuevo con los resultados.', example: 'numeros.map(cuadrado)' }],
+  'filter': [{ kind: 'método de array', sig: 'array.filter(funcion)', desc: 'Retorna solo los elementos para los que la función da true.', example: 'numeros.filter(es_par)' }],
+  'reduce': [{ kind: 'método de array', sig: 'array.reduce(funcion)', desc: 'Combina todos los elementos en un solo valor, aplicando la función de a pares.', example: 'numeros.reduce(sumar) → la suma total' }],
+
+  // ---- métodos de strings ----
+  'to_upper': [{ kind: 'método de texto', sig: 'texto.to_upper()', desc: 'Convierte el texto a MAYÚSCULAS.' }],
+  'to_lower': [{ kind: 'método de texto', sig: 'texto.to_lower()', desc: 'Convierte el texto a minúsculas.' }],
+  'strip_edges': [{ kind: 'método de texto', sig: 'texto.strip_edges()', desc: 'Quita espacios en blanco al inicio y al final del texto.' }],
+  'split': [{ kind: 'método de texto', sig: 'texto.split(separador)', desc: 'Parte el texto en un array, cortando por el separador dado.', example: '"a,b,c".split(",") → ["a","b","c"]' }],
+  'begins_with': [{ kind: 'método de texto', sig: 'texto.begins_with(otro)', desc: 'true si el texto empieza con "otro".' }],
+  'ends_with': [{ kind: 'método de texto', sig: 'texto.ends_with(otro)', desc: 'true si el texto termina con "otro".' }],
+  'replace': [{ kind: 'método de texto', sig: 'texto.replace(buscar, reemplazo)', desc: 'Reemplaza todas las apariciones de "buscar" por "reemplazo".', example: '"gato".replace("g","p") → "pato"' }],
+  'substr': [{ kind: 'método de texto', sig: 'texto.substr(inicio, cantidad)', desc: 'Retorna una parte del texto, empezando en "inicio" y tomando "cantidad" caracteres.', example: '"hola".substr(1,2) → "ol"' }],
+  'format': [{ kind: 'método de texto', sig: 'texto.format(valor)', desc: 'Formatea el texto insertando valores (similar al operador %).' }],
+
+  // ---- señales ----
+  'connect': [{ kind: 'método de señal', sig: 'señal.connect(funcion)', desc: 'Conecta una función para que se ejecute cada vez que la señal se emita.', example: 'murio.connect(on_murio)' }],
+  'emit': [{ kind: 'método de señal', sig: 'señal.emit(valores...)', desc: 'Dispara la señal, ejecutando todas las funciones conectadas a ella.', example: 'murio.emit()' }],
+
+  // ---- entrada de escena ----
+  'is_action_pressed': [{ kind: 'método de Input', sig: 'Input.is_action_pressed("accion")', desc: 'true mientras la tecla/botón de esa acción esté sostenido.', example: 'Input.is_action_pressed("ui_right")' }],
+  'is_action_just_pressed': [{ kind: 'método de Input', sig: 'Input.is_action_just_pressed("accion")', desc: 'true solo en el primer instante en que se presiona (no se repite mientras la sostienes). Ideal para saltar.', example: 'Input.is_action_just_pressed("ui_select")' }],
+
+  // ---- métodos que existen en más de un tipo (varios "sentidos") ----
+  'size': [
+    { kind: 'método de array', sig: 'array.size()', desc: 'Cantidad de elementos en el array.' },
+    { kind: 'método de diccionario', sig: 'dic.size()', desc: 'Cantidad de claves en el diccionario.' },
+  ],
+  'has': [
+    { kind: 'método de array', sig: 'array.has(valor)', desc: 'true si el valor está en el array.' },
+    { kind: 'método de diccionario', sig: 'dic.has(clave)', desc: 'true si esa clave existe en el diccionario.' },
+  ],
+  'find': [
+    { kind: 'método de array', sig: 'array.find(valor)', desc: 'Retorna el índice de la primera aparición del valor, o -1 si no está.' },
+    { kind: 'método de texto', sig: 'texto.find(otro)', desc: 'Retorna la posición donde empieza "otro" dentro del texto, o -1 si no aparece.' },
+  ],
+  'erase': [
+    { kind: 'método de array', sig: 'array.erase(valor)', desc: 'Quita la primera aparición de ese valor del array.' },
+    { kind: 'método de diccionario', sig: 'dic.erase(clave)', desc: 'Elimina esa clave (y su valor) del diccionario.' },
+  ],
+  'duplicate': [
+    { kind: 'método de array', sig: 'array.duplicate()', desc: 'Crea una copia independiente del array (modificar la copia no afecta al original).' },
+    { kind: 'método de diccionario', sig: 'dic.duplicate()', desc: 'Crea una copia independiente del diccionario.' },
+  ],
+  'count': [
+    { kind: 'método de array', sig: 'array.count(valor)', desc: 'Cuántas veces aparece ese valor en el array.' },
+    { kind: 'método de texto', sig: 'texto.count(otro)', desc: 'Cuántas veces aparece "otro" dentro del texto.' },
+  ],
+  'keys': [
+    { kind: 'método de diccionario', sig: 'dic.keys()', desc: 'Retorna un array con todas las claves del diccionario.' },
+  ],
+  'values': [
+    { kind: 'método de diccionario', sig: 'dic.values()', desc: 'Retorna un array con todos los valores del diccionario.' },
+  ],
+  'length': [
+    { kind: 'método de texto', sig: 'texto.length()', desc: 'Cantidad de caracteres del texto.', example: '"hola".length() → 4' },
+    { kind: 'método de Vector2', sig: 'v.length()', desc: 'Magnitud (largo) del vector: la distancia desde (0, 0) hasta él.', example: 'Vector2(3, 4).length() → 5.0' },
+  ],
+  // ---- Vector2 ----
+  'Vector2': [
+    { kind: 'tipo', sig: 'Vector2(x, y)', desc: 'Un punto o dirección en 2D con dos componentes: x (horizontal) e y (vertical; en Godot "abajo" es y positivo). Se copia al asignarlo (tipo valor). Se puede sumar, restar y multiplicar/dividir por un número.', example: 'var pos = Vector2(100, 50)\nposicion += Vector2(1, 0) * 5' },
+    { kind: 'constantes', sig: 'Vector2.ZERO · ONE · UP · DOWN · LEFT · RIGHT', desc: 'Atajos: ZERO=(0,0), ONE=(1,1), UP=(0,-1), DOWN=(0,1), LEFT=(-1,0), RIGHT=(1,0).', example: 'pos += Vector2.RIGHT * 10' },
+  ],
+  'normalized': [{ kind: 'método de Vector2', sig: 'v.normalized()', desc: 'El mismo vector pero con largo 1 (solo conserva la dirección). Si el vector es (0, 0) retorna (0, 0).', example: 'Vector2(3, 4).normalized() → (0.6, 0.8)' }],
+  'length_squared': [{ kind: 'método de Vector2', sig: 'v.length_squared()', desc: 'Largo al cuadrado (x² + y²). Más rápido que length() cuando solo quieres comparar.', example: 'Vector2(3, 4).length_squared() → 25.0' }],
+  'distance_to': [{ kind: 'método de Vector2', sig: 'a.distance_to(b)', desc: 'Distancia entre dos puntos.', example: 'Vector2(0, 0).distance_to(Vector2(3, 4)) → 5.0' }],
+  'distance_squared_to': [{ kind: 'método de Vector2', sig: 'a.distance_squared_to(b)', desc: 'Distancia al cuadrado entre dos puntos (sin raíz, más rápida para comparar).', example: 'a.distance_squared_to(b) < radio * radio' }],
+  'direction_to': [{ kind: 'método de Vector2', sig: 'a.direction_to(b)', desc: 'Vector de largo 1 que apunta desde a hacia b. Ideal para perseguir un objetivo.', example: 'enemigo += enemigo.direction_to(jugador) * 3' }],
+  'dot': [{ kind: 'método de Vector2', sig: 'a.dot(b)', desc: 'Producto punto: x₁·x₂ + y₁·y₂. Positivo si apuntan hacia el mismo lado, 0 si son perpendiculares, negativo si se oponen.', example: 'Vector2(1, 2).dot(Vector2(3, 4)) → 11.0' }],
+  'cross': [{ kind: 'método de Vector2', sig: 'a.cross(b)', desc: 'Producto cruz en 2D (un número): x₁·y₂ − y₁·x₂. Su signo dice de qué lado queda b respecto de a.', example: 'Vector2(1, 2).cross(Vector2(3, 4)) → -2.0' }],
+  'angle': [{ kind: 'método de Vector2', sig: 'v.angle()', desc: 'Ángulo del vector en radianes, medido desde el eje X (hacia la derecha).', example: 'rad_to_deg(Vector2(1, 1).angle()) → 45.0' }],
+  'angle_to': [{ kind: 'método de Vector2', sig: 'a.angle_to(b)', desc: 'Ángulo (radianes) que hay que girar a para quedar apuntando como b.' }],
+  'angle_to_point': [{ kind: 'método de Vector2', sig: 'a.angle_to_point(b)', desc: 'Ángulo (radianes) de la línea que va desde a hasta el punto b.' }],
+  'rotated': [{ kind: 'método de Vector2', sig: 'v.rotated(radianes)', desc: 'Retorna el vector girado ese ángulo. Usa deg_to_rad() si piensas en grados.', example: 'Vector2(1, 0).rotated(PI / 2) → casi (0.0, 1.0)' }],
+  'orthogonal': [{ kind: 'método de Vector2', sig: 'v.orthogonal()', desc: 'Vector perpendicular (girado 90°).', example: 'Vector2(1, 2).orthogonal() → (2.0, -1.0)' }],
+  'reflect': [{ kind: 'método de Vector2', sig: 'v.reflect(normal)', desc: 'Refleja el vector respecto de una línea cuya normal es "normal" (la normal debe tener largo 1).' }],
+  'bounce': [{ kind: 'método de Vector2', sig: 'v.bounce(normal)', desc: 'Rebota el vector contra una superficie con esa normal (largo 1). Ideal para una pelota que rebota.', example: 'Vector2(3, 5).bounce(Vector2.UP) → (3.0, -5.0)' }],
+  'slide': [{ kind: 'método de Vector2', sig: 'v.slide(normal)', desc: 'Quita la parte del vector que "choca" contra la superficie; deja solo lo que se desliza a lo largo de ella.', example: 'Vector2(4, -3).slide(Vector2.UP) → (4.0, 0.0)' }],
+  'project': [{ kind: 'método de Vector2', sig: 'a.project(b)', desc: 'Proyección de a sobre b (la "sombra" de a en la dirección de b).' }],
+  'limit_length': [{ kind: 'método de Vector2', sig: 'v.limit_length(max)', desc: 'Si el vector es más largo que max, lo acorta a max (conserva la dirección). Si no, lo deja igual.', example: 'Vector2(6, 8).limit_length(5) → (3.0, 4.0)' }],
+  'from_angle': [{ kind: 'función de Vector2', sig: 'Vector2.from_angle(radianes)', desc: 'Vector de largo 1 que apunta en ese ángulo.', example: 'Vector2.from_angle(0) → (1.0, 0.0)' }],
+  'sign': [
+    { kind: 'función', sig: 'sign(n)', desc: 'Retorna -1 si n es negativo, 1 si es positivo y 0 si es cero.', example: 'sign(-7) → -1' },
+    { kind: 'método de Vector2', sig: 'v.sign()', desc: 'El signo (-1, 0 o 1) de cada componente.' },
+  ],
+  'clamp': [
+    { kind: 'función', sig: 'clamp(valor, min, max)', desc: 'Limita un valor al rango [min, max]: si se pasa lo deja en el borde.', example: 'clamp(150, 0, 100) → 100' },
+    { kind: 'método de Vector2', sig: 'v.clamp(min, max)', desc: 'Limita cada componente entre los vectores min y max. Útil para mantener al personaje dentro de la pantalla.' },
+  ],
+  'lerp': [
+    { kind: 'función', sig: 'lerp(desde, hasta, t)', desc: 'Interpolación lineal: t=0 da "desde", t=1 da "hasta", t=0.5 el punto medio. Funciona con números y con Vector2.', example: 'lerp(0, 100, 0.25) → 25.0' },
+    { kind: 'método de Vector2', sig: 'a.lerp(b, t)', desc: 'Punto entre a y b según t (0 a 1).', example: 'Vector2(0, 0).lerp(Vector2(10, 20), 0.5) → (5.0, 10.0)' },
+  ],
+  'move_toward': [
+    { kind: 'función', sig: 'move_toward(desde, hasta, paso)', desc: 'Avanza "paso" desde "desde" hacia "hasta" sin pasarse del destino.', example: 'move_toward(0, 10, 3) → 3.0' },
+    { kind: 'método de Vector2', sig: 'a.move_toward(b, paso)', desc: 'Mueve el punto a hacia b como máximo "paso" unidades, sin pasarse.', example: 'Vector2(0, 0).move_toward(Vector2(10, 0), 3) → (3.0, 0.0)' },
+  ],
+  'inverse_lerp': [{ kind: 'función', sig: 'inverse_lerp(desde, hasta, valor)', desc: 'Lo contrario de lerp: dice en qué punto (0 a 1) del rango está el valor.', example: 'inverse_lerp(0, 10, 5) → 0.5' }],
+  'remap': [{ kind: 'función', sig: 'remap(valor, desde_min, desde_max, a_min, a_max)', desc: 'Convierte un valor de un rango a otro.', example: 'remap(5, 0, 10, 0, 100) → 50.0' }],
+  'smoothstep': [{ kind: 'función', sig: 'smoothstep(desde, hasta, x)', desc: 'Transición suave (0 a 1) con arranque y final lentos.' }],
+  'sqrt': [{ kind: 'función', sig: 'sqrt(n)', desc: 'Raíz cuadrada.', example: 'sqrt(16) → 4.0' }],
+  'pow': [{ kind: 'función', sig: 'pow(base, exponente)', desc: 'Eleva la base al exponente.', example: 'pow(2, 10) → 1024.0' }],
+  'log': [{ kind: 'función', sig: 'log(n)', desc: 'Logaritmo natural (base e).' }],
+  'exp': [{ kind: 'función', sig: 'exp(n)', desc: 'e elevado a n.' }],
+  'sin': [{ kind: 'función', sig: 'sin(radianes)', desc: 'Seno. El ángulo va en radianes, no en grados.', example: 'sin(PI / 2) → 1.0' }],
+  'cos': [{ kind: 'función', sig: 'cos(radianes)', desc: 'Coseno. El ángulo va en radianes, no en grados.', example: 'cos(0) → 1.0' }],
+  'tan': [{ kind: 'función', sig: 'tan(radianes)', desc: 'Tangente.' }],
+  'asin': [{ kind: 'función', sig: 'asin(n)', desc: 'Arcoseno (retorna radianes).' }],
+  'acos': [{ kind: 'función', sig: 'acos(n)', desc: 'Arcocoseno (retorna radianes).' }],
+  'atan': [{ kind: 'función', sig: 'atan(n)', desc: 'Arcotangente (retorna radianes).' }],
+  'atan2': [{ kind: 'función', sig: 'atan2(y, x)', desc: 'Ángulo (radianes) del punto (x, y). Ojo: primero y, luego x.', example: 'atan2(1, 1) → 0.785398... (45°)' }],
+  'deg_to_rad': [{ kind: 'función', sig: 'deg_to_rad(grados)', desc: 'Convierte grados a radianes.', example: 'deg_to_rad(180) → 3.14159...' }],
+  'rad_to_deg': [{ kind: 'función', sig: 'rad_to_deg(radianes)', desc: 'Convierte radianes a grados.', example: 'rad_to_deg(PI) → 180.0' }],
+  'fmod': [{ kind: 'función', sig: 'fmod(a, b)', desc: 'Resto de la división con decimales (conserva el signo de a).', example: 'fmod(7.5, 2) → 1.5' }],
+  'posmod': [{ kind: 'función', sig: 'posmod(a, b)', desc: 'Resto que nunca es negativo (útil para dar la vuelta en un índice).', example: 'posmod(-1, 5) → 4' }],
+  'fposmod': [{ kind: 'función', sig: 'fposmod(a, b)', desc: 'Como posmod pero con decimales.' }],
+  'snapped': [{ kind: 'función', sig: 'snapped(valor, paso)', desc: 'Redondea el valor al múltiplo de "paso" más cercano (para alinear a una cuadrícula).', example: 'snapped(17, 5) → 15' }],
+  'is_equal_approx': [{ kind: 'función', sig: 'is_equal_approx(a, b)', desc: 'true si a y b son casi iguales. Con decimales usa esto en vez de ==.', example: 'is_equal_approx(0.1 + 0.2, 0.3) → true' }],
+  'is_zero_approx': [{ kind: 'función', sig: 'is_zero_approx(n)', desc: 'true si n es prácticamente cero.' }],
+  'randf_range': [{ kind: 'función', sig: 'randf_range(a, b)', desc: 'Número decimal al azar entre a y b.' }],
+  'PI': [{ kind: 'constante', sig: 'PI', desc: 'El número π (3.14159...). Media vuelta = PI radianes = 180°.' }],
+  'TAU': [{ kind: 'constante', sig: 'TAU', desc: 'Vuelta completa en radianes (2·PI = 360°).' }],
+  'INF': [{ kind: 'constante', sig: 'INF', desc: 'Infinito.' }],
+  'get_vector': [{ kind: 'método de Input', sig: 'Input.get_vector(izq, der, arriba, abajo)', desc: 'Retorna un Vector2 con la dirección que marcan las 4 acciones (largo máximo 1, así que en diagonal no se va más rápido).', example: 'var dir = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")\nplayer.position += dir * 200 * delta' }],
+  'get_axis': [{ kind: 'método de Input', sig: 'Input.get_axis(negativa, positiva)', desc: 'Retorna -1, 0 o 1 según cuál de las dos acciones esté presionada.', example: 'Input.get_axis("ui_left", "ui_right")' }],
+  'enemy': [{ kind: 'escena TopDown2D', sig: 'enemy.position', desc: 'El enemigo de la escena. Su posición es un Vector2 que tu código puede mover cada frame (por ejemplo, para que persiga al jugador).', example: 'enemy.position = enemy.position.move_toward(player.position, 90 * delta)' }],
+  'bullets': [{ kind: 'escena TopDown2D', sig: 'bullets  (Array)', desc: 'Las balas en pantalla. Cada bala es un diccionario con "position" (Vector2) y, si quieres, "velocity". La escena dibuja cada bala del array; tú decides cuándo agregarlas y cuándo quitarlas.', example: 'bullets.append({"position": player.position, "velocity": Vector2.RIGHT * 400})' }],
+  'screen_size': [{ kind: 'escena TopDown2D', sig: 'screen_size', desc: 'Vector2 con el tamaño de la pantalla de la escena: 600 de ancho por 400 de alto.', example: 'player.position.clamp(Vector2(0, 0), screen_size)' }],
+  'facing': [{ kind: 'escena TopDown2D', sig: 'player.facing', desc: 'Vector2 de largo 1 con la dirección hacia la que mira el jugador. Tu código lo actualiza al moverse y lo usas para disparar hacia ahí.', example: 'player.facing = dir.normalized()' }],
+  '_ready': [{ kind: 'función especial', sig: 'func _ready():', desc: 'Godot la llama sola, una vez, cuando el script está listo (al entrar a la escena). Se usa para preparar el estado inicial. En esta consola se ejecuta automáticamente al final del script, después de inicializar los @onready.', example: 'func _ready():\n    print(\"listo\")' }],
+  'export': [{ kind: 'anotación', sig: '@export var nombre = valor', desc: 'Muestra la variable en el Inspector de Godot para poder editarla sin tocar el código. En esta consola funciona como un var normal. Variantes: @export_range(0, 10), @export_group(\"Stats\")...', example: '@export var velocidad = 200' }],
+  'onready': [{ kind: 'anotación', sig: '@onready var nombre = valor', desc: 'La variable se inicializa justo antes de _ready(), cuando el nodo ya está listo, y no al cargar el script. En Godot se usa mucho para guardar nodos hijos ($Sprite2D); aquí sirve con cualquier expresión.', example: '@onready var doble = base * 2' }],
+  'floori': [{ kind: 'función', sig: 'floori(n)', desc: 'Como floor() pero siempre devuelve un int.', example: 'floori(4.9) → 4' }],
+  'ceili': [{ kind: 'función', sig: 'ceili(n)', desc: 'Como ceil() pero siempre devuelve un int.', example: 'ceili(4.1) → 5' }],
+  'roundi': [{ kind: 'función', sig: 'roundi(n)', desc: 'Como round() pero siempre devuelve un int.', example: 'roundi(4.5) → 5' }],
+};
