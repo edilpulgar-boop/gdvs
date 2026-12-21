@@ -1,0 +1,404 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GDConsola — practice GDScript</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0e1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GDConsola">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=21">
+</head>
+<body>
+
+  <div class="topbar">
+    <button class="btn btn-run" id="runBtn" title="Run (Ctrl+Enter)">▶ Run</button>
+    <button class="btn btn-verify" id="verifyBtn" style="display:none;" title="Check whether your answer is correct">✓ Check</button>
+    <button class="btn btn-debug" id="debugBtn" title="Debug step by step">🐢</button>
+    <button class="btn btn-scene" id="sceneBtn" title="Playable scenes (platformer / top-down)">🎮</button>
+    <button class="btn btn-inspect" id="inspectBtn" title="Lookup mode: tap a word to see what it does">🔍</button>
+
+    <div class="menu-wrap" id="exercisesMenuWrap">
+      <button class="btn" id="exercisesToggleBtn">🎲 Exercises <span class="menu-caret">▾</span></button>
+      <div class="dropdown-panel" id="exercisesDropdown">
+        <select id="exerciseMode" class="btn" title="Exercise mode">
+          <option value="write">✏️ Write code</option>
+          <option value="bug">🐞 Find the bug</option>
+          <option value="predict">🔮 Predict the output</option>
+          <option value="scenes">🎮 Scenes</option>
+        </select>
+        <select id="exerciseTopic" class="btn" title="Exercise topic">
+          <option value="">Exercises: choose topic</option>
+        </select>
+        <select id="exerciseDifficulty" class="btn" title="Difficulty">
+          <option value="">Any difficulty</option>
+          <option value="facil">🟢 Easy</option>
+          <option value="medio">🟡 Medium</option>
+          <option value="dificil">🔴 Hard</option>
+          <option value="experto">🟣 Expert</option>
+          <option value="maestro">⚫ Master</option>
+        </select>
+        <button class="btn btn-examples" id="examplesBtn" title="Real Godot 2D examples for the chosen topic">📚 Ejemplos Godot 2D</button>
+        <button class="btn" id="exerciseBtn">🎲 New exercise</button>
+        <button class="btn" id="closeExerciseBtn" title="Closes the exercise and frees the editor">✕ Close exercise</button>
+        <button class="btn btn-reset" id="resetProgressBtn" title="Clears solved exercises and the streak">↺ Reset progress</button>
+      </div>
+    </div>
+
+    <div class="menu-wrap" id="moreMenuWrap">
+      <button class="btn" id="moreToggleBtn" title="More options">⋯</button>
+      <div class="dropdown-panel" id="moreDropdown">
+        <select id="examples" class="btn" title="Load example">
+          <option value="">Load example…</option>
+        </select>
+        
+        <button class="btn" id="symbolsBtn" title="Quick guide to symbols and operators">⟡ Symbols</button>
+        <button class="btn" id="condBtn" title="Cheat sheet of the most used conditions">🧮 Conditionals</button>
+        <button class="btn" id="clearBtn">Clear output</button>
+        <button class="btn" id="clearCodeBtn">🗑 Clear code</button>
+        <details class="ref-details" id="refDetails">
+          <summary class="btn">📖 Supported syntax</summary>
+            <div class="ref-hint">💡 Turn on 🔍 (next to Run) and tap any word in the code to see what it does.</div>
+          <div class="ref-grid">
+            <div><code>var x = 5</code> variables</div>
+            <div><code>var x := 5</code> inferred type</div>
+            <div><code>if / elif / else:</code> conditionals</div>
+            <div><code>for x in range(n):</code> loops</div>
+            <div><code>while cond:</code> loops</div>
+            <div><code>func name(a, b):</code> functions</div>
+            <div><code>return</code> · <code>break</code> · <code>continue</code></div>
+            <div><code>print(a, b)</code> output</div>
+            <div><code>[1, 2, 3]</code> arrays: <code>.append() .size() .has()</code></div>
+            <div><code>{"k": v}</code> dictionaries: <code>.keys() .values()</code></div>
+            <div><code>and / or / not</code> logical</div>
+            <div><code>x in [1,2,3]</code> · <code>x in "abc"</code> membership</div>
+            <div><code>+= -= *= /=</code> compound assignment</div>
+            <div><code>"text".to_upper()</code> strings</div>
+            <div><code>match value: / _:</code> multiple choice</div>
+            <div><code>a if cond else b</code> ternary</div>
+            <div><code>func f(a, b=5):</code> default parameters</div>
+            <div><code>"%s: %d" % [a, b]</code> string formatting</div>
+            <div><code>var a, b = [1, 2]</code> array unpacking</div>
+            <div><code>.map() .filter() .reduce()</code> with functions</div>
+            <div><code>var x: int = 5</code> static typing</div>
+            <div><code>const NAME = value</code> constants</div>
+            <div><code>enum Name { A, B, C }</code> enumerations</div>
+            <div><code>signal name</code> · <code>.connect() .emit()</code> signals</div>
+            <div><code>class Name: / extends</code> classes and inheritance</div>
+            <div><code>func _init(): / self</code> constructor and instance</div>
+            <div><code>Name.new()</code> instantiate a class</div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="menu-wrap" id="shortcutsMenuWrap">
+      <button class="btn" id="shortcutsToggleBtn" title="Touch shortcuts">⌨️</button>
+      <div class="dropdown-panel dropdown-panel-grid" id="shortcutsDropdown">
+        <button class="btn" id="shortcutUndoBtn">↶ Undo</button>
+        <button class="btn" id="shortcutRedoBtn">↷ Redo</button>
+        <button class="btn" id="shortcutTabBtn">⇥ Tab</button>
+        <button class="btn" id="shortcutDuplicateBtn">⧉ Duplicate line</button>
+        <button class="btn" id="shortcutCommentBtn"># Comment</button>
+      </div>
+    </div>
+
+    <button class="btn btn-hint" id="hintBtn" title="Hint (each tap gives one more hint)" aria-label="Hint" disabled="">💡</button>
+    <button class="btn btn-hint btn-solution" id="exerciseSolutionBtn" title="Show the solution" aria-label="Solution" disabled="">🔒</button>
+    <button class="btn quick-exercise-btn" id="quickExerciseBtn" title="New exercise" aria-label="New exercise">NEW</button>
+    <div class="menu-wrap" id="favoritesMenuWrap">
+      <button class="btn favorites-toggle-btn" id="favoritesToggleBtn" title="See favorite exercises" aria-label="See favorite exercises">☆</button>
+      <div class="dropdown-panel favorites-dropdown" id="favoritesDropdown">
+        <div class="favorites-dropdown-title">⭐ My favorites</div>
+        <div class="favorites-list" id="favoritesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise-panel" id="exercisePanel">
+    <div class="exercise-head">
+      <span class="exercise-topic-pill" id="exerciseTopicLabel"></span>
+      <span class="exercise-diff-pill" id="exerciseDiffLabel"></span>
+      <button type="button" class="prompt-toggle-btn" id="promptToggleBtn" aria-expanded="true">-</button>
+      <span class="exercise-mini-stats">
+        <span id="statProgressText" title="Solved exercises">✓ 0/0</span>
+        <span class="stat-streak" id="statStreak" title="Streak: correct answers in a row">🔥 0</span>
+      </span>
+    </div>
+    <div class="exercise-title-row">
+      <span class="exercise-title" id="exerciseTitle"></span>
+      <span class="exercise-solved-badge" id="exerciseSolvedBadge" style="display:none;">✓ already solved</span>
+      <button type="button" class="fav-btn" id="favBtn" aria-pressed="false" aria-label="Save to favorites" title="Save to favorites">☆</button>
+    </div>
+    <p class="exercise-prompt" id="exercisePrompt"></p>
+    <div class="predict-options" id="predictOptions" style="display:none;"></div>
+    <div class="exercise-result" id="exerciseResult"></div>
+  </div>
+
+  <div class="split" id="splitEl">
+    <canvas class="draw-layer" id="drawLayer"></canvas>
+    <div class="pane pane-editor">
+      <div class="pane-head"><span class="file-dot"></span> script.gd
+        <button class="pane-close-btn pane-expand-btn" id="editorExpandBtn" title="Expand the editor to full screen" aria-label="Expand the editor">⤢</button>
+        <div class="draw-tools" id="drawTools">
+          <span class="draw-extra" id="drawExtra">
+            <button type="button" class="draw-mini-btn" id="drawText" title="Write text (click on the drawing area, Enter to place it)" aria-label="Escribir texto" aria-pressed="false">T</button>
+            <button type="button" class="draw-mini-btn" id="drawUndo" title="Undo the last stroke" aria-label="Undo the last stroke" disabled="">&lt;</button>
+            <button type="button" class="draw-mini-btn" id="drawRedo" title="Redo the erased stroke" aria-label="Redo the erased stroke" disabled="">&gt;</button>
+            <button type="button" class="draw-mini-btn" id="drawLine" title="Straight line (on/off)" aria-label="Draw straight lines" aria-pressed="false">-</button>
+            <button type="button" class="draw-mini-btn draw-color-btn" id="drawColor" title="Change color" aria-label="Change color"><span class="draw-color-dot" id="drawColorDot"></span></button>
+          </span>
+          <button type="button" class="pane-draw-btn" id="drawBtn" aria-pressed="false" title="Draw over the code and the output (tap again to erase and go back to typing)" aria-label="Draw over the code">✏️</button>
+        </div>
+      </div>
+      <div class="editor-wrap">
+        <div class="gutter" id="gutter">1</div>
+        <div class="code-area" id="codeArea">
+          <pre class="highlight-layer" id="highlight" aria-hidden="true"><code id="highlightCode"></code></pre>
+          <div class="debug-line-highlight" id="debugLineHighlight" style="display:none;"></div>
+          <div class="error-line-marker" id="errorLineMarker" style="display:none;"></div>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" inputmode="text" title="Ctrl+D: select word (or jump to the next occurrence)"></textarea>
+          <div class="error-line-boxwrap" id="errorLineBoxWrap" style="display:none;">
+            <div class="error-line-box" id="errorLineBox">
+              <button type="button" class="error-line-close" id="errorLineClose" title="Close" aria-label="Close the error">✕</button>
+              <div class="error-line-label" id="errorLineLabel"></div>
+            </div>
+          </div>
+          <div class="autocomplete" id="autocomplete"></div>
+          <div class="doc-tooltip" id="docTooltip"></div>
+        </div>
+      </div>
+    </div>
+    <div class="pane pane-console pane-hidden" id="paneConsole">
+      <div class="pane-head">
+        <span class="file-dot"></span>
+        <span id="consolePaneLabel">output</span>
+        <button class="pane-close-btn pane-expand-btn" id="consoleExpandBtn" title="Expand over the editor" aria-label="Expand the panel">⤢</button>
+        <button class="pane-close-btn" id="consoleCloseBtn" title="Hide the output" aria-label="Hide the output">✕</button>
+      </div>
+      <div class="console" id="console"></div>
+      <div class="hints-view" id="hintsView" style="display:none;"></div>
+      <div class="examples-view" id="examplesView" style="display:none;">
+        <div class="ex2d-topics" id="ex2dTopics"></div>
+        <div class="ex2d-tabs" id="ex2dTabs"></div>
+        <div class="ex2d-body" id="ex2dBody"></div>
+      </div>
+      <div class="solution-view" id="solutionView" style="display:none;">
+        <pre class="solution-code"><code id="solutionCode"></code></pre>
+        <div class="solution-actions">
+          <button class="btn btn-ghost" id="solutionRunBtn" title="Runs the solution without touching your code">▶ Try solution</button>
+          <button class="btn btn-ghost" id="solutionUseBtn" title="Replaces your editor code with the solution">⇄ Use in editor</button>
+        </div>
+      </div>
+      <div class="debug-view" id="debugView" style="display:none;">
+        <div class="debug-step-controls">
+          <button class="btn" id="debugPrevBtn">◂ Previous</button>
+          <span class="debug-step-count" id="debugStepCount">Step 1/1</span>
+          <button class="btn btn-debug-detail" id="debugDetailBtn" title="Show the step-by-step explanation">💡 Details</button>
+          <button class="btn" id="debugNextBtn">Next ▸</button>
+          <button class="btn btn-ghost" id="debugExitBtn">Exit</button>
+        </div>
+        <div class="debug-explain" id="debugExplain"></div>
+        <div class="debug-section-label" id="debugVarsLabel"></div>
+        <div class="debug-vars" id="debugVars"></div>
+        <div class="debug-console-label">Console up to this step:</div>
+        <div class="console debug-console" id="debugConsole"></div>
+        <div class="debug-error" id="debugError" style="display:none;"></div>
+      </div>
+      <div class="scene-view" id="sceneView" style="display:none;">
+        <div class="scene-controls">
+          <select class="scene-select" id="sceneSelect" title="Choose scene" aria-label="Choose scene"></select>
+          <button class="btn btn-run" id="scenePlayBtn">▶ Play</button>
+          <button class="btn" id="sceneStopBtn" disabled="">⏹ Stop</button>
+          <span class="scene-hint" id="sceneHint">← → or the touch buttons · space/Jump to jump</span>
+          <button class="btn btn-ghost" id="sceneExitBtn">Exit</button>
+        </div>
+        <div class="scene-canvas-wrap">
+          <canvas class="scene-canvas" id="sceneCanvas" width="600" height="400"></canvas>
+          <div class="scene-touch-controls" id="sceneTouchControls">
+            <div class="scene-touch-move">
+              <button class="scene-touch-btn" id="sceneTouchLeft" title="Left">◂</button>
+              <button class="scene-touch-btn scene-touch-vert" id="sceneTouchUp" title="Up">▴</button>
+              <button class="scene-touch-btn scene-touch-vert" id="sceneTouchDown" title="Down">▾</button>
+              <button class="scene-touch-btn" id="sceneTouchRight" title="Right">▸</button>
+            </div>
+            <div class="scene-touch-actions">
+              <button class="scene-touch-btn scene-touch-jump scene-touch-action2" id="sceneTouchAction2" title="jump">jump</button>
+              <button class="scene-touch-btn scene-touch-jump" id="sceneTouchJump" title="Jump">⤒ Jump</button>
+            </div>
+          </div>
+          <div class="scene-error" id="sceneError" style="display:none;">
+            <button type="button" class="scene-error-close" id="sceneErrorClose" title="Close the error" aria-label="Close the error">✕</button>
+            <div class="scene-error-text" id="sceneErrorText"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="symbolsOverlay">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-label="Symbols and operators">
+      <div class="modal-head">
+        <span>⟡ Symbols and operators</span>
+        <button class="modal-close" id="symbolsCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="sym-hint">👆 Tap a symbol to type it into your code at the cursor.</div>
+        <div class="sym-group-title">Assignment and comparison</div>
+        <div class="sym-grid">
+          <div><code>=</code></div><div><b>Equal:</b> assigns a value to a variable</div>
+          <div><code>==</code> / <code>===</code></div><div><b>Double or triple equals:</b> compare whether two values are equal (GDScript only uses <code>==</code>)</div>
+          <div><code>!=</code></div><div><b>Not equal to:</b> checks that two values are not equal</div>
+          <div><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></div><div><b>Comparators:</b> compare numeric magnitudes or ordering</div>
+          <div><code>+=</code> <code>-=</code></div><div>add / subtract and assign</div>
+          <div><code>*=</code> <code>/=</code></div><div>multiply / divide and assign</div>
+        </div>
+        <div class="sym-group-title">Arithmetic</div>
+        <div class="sym-grid">
+          <div><code>+</code> <code>-</code></div><div>add / subtract (or concatenate arrays/strings)</div>
+          <div><code>*</code> <code>/</code></div><div>multiplication / division</div>
+          <div><code>%</code></div><div>modulo (remainder) between numbers</div>
+          <div><code>"%s %d" % [a, b]</code></div><div>string formatting (%s text, %d integer, %f decimal, %% percent sign)</div>
+        </div>
+        <div class="sym-group-title">Logical</div>
+        <div class="sym-grid">
+          <div><code>and</code></div><div>logical and</div>
+          <div><code>or</code></div><div>logical or</div>
+          <div><code>not</code></div><div>negation</div>
+        </div>
+        <div class="sym-group-title">Structure</div>
+        <div class="sym-grid">
+          <div><code>:</code></div><div>opens a block (if, for, while, func, match, case)</div>
+          <div><code>,</code></div><div>separates items or arguments</div>
+          <div><code>.</code></div><div>accesses a member or method (<code>x.append()</code>)</div>
+          <div><code>#</code></div><div>line comment</div>
+          <div><code>_</code></div><div>wildcard in <code>match</code> (any other case)</div>
+        </div>
+        <div class="sym-group-title">Grouping and structure</div>
+        <div class="sym-grid">
+          <div><code>( )</code></div><div><b>Parentheses:</b> call functions, define parameters, group conditions or set math precedence</div>
+          <div><code>{ }</code></div><div><b>Braces:</b> delimit code blocks, objects or sets (in GDScript they create a Dictionary: <code>{"k": v}</code>)</div>
+          <div><code>[ ]</code></div><div><b>Brackets:</b> access array/list indexes or define data structures (<code>arr[0]</code>)</div>
+          <div><code>;</code></div><div><b>Semicolon:</b> ends or separates statements in many languages (C, C++, Java, JavaScript). Optional in GDScript</div>
+          <div><code>' '</code> y <code>" "</code></div><div><b>Quotes:</b> delimit text strings (<i>strings</i>)</div>
+        </div>
+        <div class="sym-group-title">Special expressions</div>
+        <div class="sym-grid">
+          <div><code>a if cond else b</code></div><div>ternary operator</div>
+        </div>
+        <div class="sym-group-title">Classes and signals</div>
+        <div class="sym-grid">
+          <div><code>class Name:</code></div><div>defines a class with fields (<code>var</code>) and methods (<code>func</code>)</div>
+          <div><code>extends Base</code></div><div>inside a class, inherits fields and methods from another</div>
+          <div><code>func _init(a, b):</code></div><div>constructor: runs when you call <code>.new()</code></div>
+          <div><code>self</code></div><div>the current instance inside a method. It is optional: <code>health -= 1</code> also changes the field (unless a parameter has the same name: then use <code>self.health</code>)</div>
+          <div><code>Name.new(args)</code></div><div>creates an instance of the class</div>
+          <div><code>signal name</code></div><div>declares a signal (event)</div>
+          <div><code>my_signal.connect(func)</code></div><div>connects a function so it listens to the signal</div>
+          <div><code>my_signal.emit(args)</code></div><div>fires the signal and calls all connected functions</div>
+        </div>
+        <div class="sym-group-title">Typing and constants</div>
+        <div class="sym-grid">
+          <div><code>var x: int = 5</code></div><div>type annotation. With <code>float</code> the value is converted: <code>var x: float = 5</code> stores <code>5.0</code></div>
+          <div><code>var x := 5</code></div><div>infers the type from the value (<code>:=</code>)</div>
+          <div><code>func f(a: int) -&gt; bool:</code></div><div>parameter and return types</div>
+          <div><code>const NAME = value</code></div><div>constant: cannot be reassigned</div>
+          <div><code>enum Name { A, B, C }</code></div><div>named enumeration; access with <code>Name.A</code></div>
+          <div><code>enum { A, B, C }</code></div><div>anonymous enumeration; its members become global constants</div>
+        </div>
+        <div class="sym-group-title">Numbers: int and float</div>
+        <div class="sym-grid">
+          <div><code>5</code> · <code>5.0</code></div><div><code>5</code> is an <code>int</code> and <code>5.0</code> is a <code>float</code>. A float is always printed with a decimal: <code>5.0</code></div>
+          <div><code>5 / 2</code></div><div>between two integers, division truncates: <code>2</code></div>
+          <div><code>5 / 2.0</code></div><div>if either one is a float, the result is a float: <code>2.5</code></div>
+          <div><code>float(3)</code> · <code>int(3.9)</code></div><div>convert: <code>3.0</code> and <code>3</code></div>
+          <div><code>7 % 3</code></div><div>remainder: integers only. With decimals use <code>fmod(a, b)</code></div>
+        </div>
+        <div class="sym-group-title">Startup and annotations (Godot 4)</div>
+        <div class="sym-grid">
+          <div><code>func _ready():</code></div><div>Godot calls it by itself when the script is ready; here it runs at the end of the script</div>
+          <div><code>@export var x = 5</code></div><div>variable editable from the Inspector (here it acts like a normal <code>var</code>)</div>
+          <div><code>@onready var x = expr</code></div><div>initialized right before <code>_ready()</code>, not when the script loads</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="condOverlay">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-label="Most used conditions">
+      <div class="modal-head">
+        <span>🧮 Most used conditions</span>
+        <button class="modal-close" id="condCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="sym-group-title">Parity</div>
+        <div class="sym-grid">
+          <div><code>n % 2 == 0</code></div><div>even</div>
+          <div><code>n % 2 != 0</code></div><div>odd</div>
+        </div>
+        <div class="sym-group-title">Multiples and divisibility</div>
+        <div class="sym-grid">
+          <div><code>n % 3 == 0</code></div><div>multiple of 3 (divisible by 3)</div>
+          <div><code>n % k == 0</code></div><div>multiple of <code>k</code> (any number)</div>
+          <div><code>n % k != 0</code></div><div>not a multiple of <code>k</code></div>
+          <div><code>n % 3 == 0 and n % 5 == 0</code></div><div>multiple of both 3 and 5</div>
+          <div><code>n % 3 == 0 or n % 5 == 0</code></div><div>multiple of 3 or 5</div>
+        </div>
+        <div class="sym-group-title">Sign</div>
+        <div class="sym-grid">
+          <div><code>n &gt; 0</code></div><div>positive</div>
+          <div><code>n &lt; 0</code></div><div>negative</div>
+          <div><code>n == 0</code></div><div>is zero</div>
+        </div>
+        <div class="sym-group-title">Ranges</div>
+        <div class="sym-grid">
+          <div><code>n &gt;= a and n &lt;= b</code></div><div>is inside the range [a, b]</div>
+          <div><code>n &lt; a or n &gt; b</code></div><div>is outside the range [a, b]</div>
+        </div>
+        <div class="sym-group-title">Text (String)</div>
+        <div class="sym-grid">
+          <div><code>text == ""</code></div><div>the text is empty</div>
+          <div><code>text.length() == 0</code></div><div>another way to check if it is empty</div>
+          <div><code>text == "hello"</code></div><div>check if it is exactly equal</div>
+          <div><code>"a" in text</code></div><div>the text contains that letter/substring</div>
+        </div>
+        <div class="sym-group-title">Arrays</div>
+        <div class="sym-grid">
+          <div><code>arr.size() == 0</code></div><div>the array is empty</div>
+          <div><code>item in arr</code></div><div>the array contains that item</div>
+          <div><code>arr.size() % 2 == 0</code></div><div>the array has an even number of items</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="interpreter.js?v=3"></script>
+<script src="debug-explain.js?v=6"></script>
+<script src="debugger.js?v=6"></script>
+<script src="scene.js?v=7"></script>
+<script src="docs.js?v=2"></script>
+<script src="editor.js?v=16"></script>
+<script src="draw.js?v=9"></script>
+<script src="hints.js?v=3"></script>
+<script src="exercises-funciones2d.js?v=2"></script>
+<script src="exercises-vector2.js?v=2"></script>
+<script src="exercises-godot4.js?v=2"></script>
+<script src="exercises-bug.js?v=2"></script>
+<script src="exercises-predict.js?v=2"></script>
+<script src="exercises-soluciones.js?v=2"></script>
+<script src="exercises-escenas.js?v=3"></script>
+<script src="exercises.js?v=8"></script>
+<script src="examples2d.js?v=2"></script>
+<script src="examples2d-scenes.js?v=2"></script>
+<script src="examples-ui.js?v=2"></script>
+<script src="app.js?v=2"></script>
+<script src="notes.js?v=8"></script>
+
+
+</body></html>
